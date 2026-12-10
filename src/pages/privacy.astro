@@ -6,7 +6,7 @@ import { host } from '../config';
 <Layout title="Privacy" description={`What happens to the details you give when you book time with ${host.name}.`}>
   <article class="doc pb-16 pt-6 sm:pt-10">
     <h1 class="doc-h1">Privacy</h1>
-    <p class="mt-2 text-[0.875rem] text-muted">Updated October 23, 2026</p>
+    <p class="mt-2 text-[0.875rem] text-muted">Updated December 10, 2026</p>
 
     <div class="privacy mt-8">
       <h2 class="doc-h2">What you give</h2>
@@ -29,15 +29,14 @@ import { host } from '../config';
         A booking goes into one event on {host.firstName}’s Google Calendar, with you as the guest. Google sends you the
         invite and the Meet link. A note goes
         to {host.firstName}’s Gmail inbox as one email, sent from {host.firstName}’s own address
-        with yours to reply to. There is no separate database, no mailing list, no analytics, and no tracking cookies.
-        Schedulum itself stores one thing in your browser: whether you chose the light or dark theme.
+        with yours to reply to. Schedulum remembers your light or dark theme in your browser.
       </p>
       <p>{host.firstName} may also get a one-line alert with your name, the time, and the topic if you picked one.</p>
 
       <h2 class="doc-h2">Who else sees your visit</h2>
       <p>
-        The site runs on Cloudflare. Cloudflare keeps request logs for a few days so {host.firstName} can fix problems,
-        and those logs include the addresses of the pages you open, such as your reschedule link.
+        Cloudflare hosts the site and handles requests for the pages you open.
+        Your reschedule and cancel link is private. Anyone you share it with can change the booking.
       </p>
       <p>
         When you book or send a note, Cloudflare Turnstile checks that a person, not a bot, is doing it. It reads signals such as your IP
