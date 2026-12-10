@@ -35,8 +35,8 @@ try {
   }
 }
 
-// The token in this URL is a capability. Keep it out of caches and referrers.
-Astro.response.headers.set('cache-control', 'no-store');
+// Keep the private link out of caches, referrers, and edge-injected analytics.
+Astro.response.headers.set('cache-control', 'no-store, no-transform');
 Astro.response.headers.set('referrer-policy', 'no-referrer');
 ---
 

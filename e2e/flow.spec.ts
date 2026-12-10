@@ -53,7 +53,9 @@ test('book with no topic, then reschedule and cancel', async ({ page }) => {
   const manage = new URL((await page.getByRole('link', { name: 'Reschedule or cancel' }).getAttribute('href'))!);
   expect(manage.origin).toBe(new URL(page.url()).origin);
   expect(manage.pathname).toMatch(/\/manage\/[0-9a-v]{26}\./);
-  await page.goto(manage.href);
+  const manageResponse = await page.goto(manage.href);
+  expect(manageResponse?.headers()['cache-control']).toBe('no-store, no-transform');
+  expect(manageResponse?.headers()['referrer-policy']).toBe('no-referrer');
   await expect(page.getByRole('heading', { name: `Your conversation with ${host.firstName}` })).toBeVisible();
   await expect(page.locator('[data-overview-facts]')).toContainText('A conversation');
   await shot(page, '04-manage');

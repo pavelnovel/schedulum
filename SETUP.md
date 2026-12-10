@@ -158,6 +158,10 @@ with it, so a new secret breaks every reschedule or cancel link sent so far.
 
 `dist/client` holds public assets. Wrangler deploys the server bundle separately and creates the `BOOKING_COORDINATOR` Durable Object on first deploy. Keep this binding and its migration when customizing the configuration.
 
+Keep Workers Observability off for this Worker. Request URLs can include
+private booking links. If you add analytics to your site, exclude the
+`/manage/` pages and update your privacy notice to describe what you collect.
+
 ### Deploy on every push
 
 1. In the Cloudflare dashboard, open Workers & Pages → **schedulum** →
@@ -267,22 +271,47 @@ three days and then stops counting, and each run's log line names it.
    Substitute the tag you selected for the example value.
 
    ```bash
-   release=v0.2.0
+   release=v0.2.1
    git fetch origin
    git worktree add -b "update-schedulum-$release" "../schedulum-$release" origin/main
    cd "../schedulum-$release"
    git fetch --no-tags https://github.com/pavelnovel/schedulum.git "refs/tags/$release"
-   git merge --no-ff --no-commit FETCH_HEAD
-   git status --short
-   git diff HEAD
+   upstream=$(git rev-parse 'FETCH_HEAD^{commit}')
    ```
 
-3. Resolve any conflicts and stage the resolved files. Review the host’s
+   If your fork started with v0.2.0 or later, or has already made the switch
+   from v0.1.x, merge the release into the update branch.
+
+   ```bash
+   git merge --no-ff --no-commit "$upstream"
+   ```
+
+   If your fork still uses v0.1.x, the current public repository has a separate
+   Git history. Set `previous` to the old upstream tag or commit in your fork
+   that your customizations were based on. Use that release as the shared
+   base so Git can keep your edits and track future public releases.
+
+   ```bash
+   previous=v0.1.1
+   git merge-base --is-ancestor "$previous" HEAD &&
+     migration=$(git commit-tree "${upstream}^{tree}" -p "${previous}^{commit}" -p "$upstream" \
+       -m "Connect Schedulum $previous to $release") &&
+     git merge --no-ff --no-commit "$migration"
+   ```
+
+   If the ancestry check fails, identify the old upstream commit in the
+   fork's history and set `previous` to that commit before continuing.
+
+3. Run `git status --short` and `git diff HEAD`. Resolve any conflicts and
+   stage the resolved files. Review the host’s
    identity, hours, topics, privacy copy, public URL, Turnstile site key,
    Worker name, routes and KV namespace. Incorporate new Durable Object
    migrations alongside the existing migration history. The live Worker
    already holds its Google, Turnstile, and signing secrets. Preserve the
    signing secret so guests can still use their existing private links.
+   The v0.2 template supports one organizer. If your v0.1 fork uses another
+   organizer, carry over that routing and test links for both calendars
+   before switching the live Worker.
 4. Test the merged result in the new worktree with a fresh demo configuration.
 
    ```bash
@@ -328,8 +357,9 @@ in `astro.config.mjs`.
 ## If booking stops working
 
 The page says "Booking is offline for a moment" and offers your email
-address. To find the cause, watch the Worker's logs with `npx wrangler tail`,
-or open Workers & Pages → **schedulum** → Logs in the dashboard.
+address. To see the error details, reproduce the issue in a local Worker
+with `npm run preview`. For a deployment failure, check the build in
+Workers & Pages → **schedulum** → Builds.
 
 | Log line | Cause and fix |
 | --- | --- |

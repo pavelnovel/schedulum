@@ -25,8 +25,9 @@ BUSY_CALENDARS = "primary"
 # binding = "SYNCED_BUSY"
 # id = "<your namespace ID>"
 
+# Request URLs can contain private booking links. Keep Workers telemetry off.
 [observability]
-enabled = true
+enabled = false
 
 [[durable_objects.bindings]]
 name = "BOOKING_COORDINATOR"
