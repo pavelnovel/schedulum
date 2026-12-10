@@ -28,6 +28,8 @@ async function pickTopic(page: Page, id: string) {
 
 test('book with no topic, then reschedule and cancel', async ({ page }) => {
   await page.goto('/');
+  const referrerMeta = page.locator('meta[name="referrer"]');
+  await expect(referrerMeta).toHaveAttribute('content', 'strict-origin-when-cross-origin');
   await expect(page.getByRole('heading', { level: 1 }).filter({ visible: true })).toHaveText(opening.title);
   await page.waitForTimeout(700);
   await shot(page, '01-landing');
@@ -56,6 +58,7 @@ test('book with no topic, then reschedule and cancel', async ({ page }) => {
   const manageResponse = await page.goto(manage.href);
   expect(manageResponse?.headers()['cache-control']).toBe('no-store, no-transform');
   expect(manageResponse?.headers()['referrer-policy']).toBe('no-referrer');
+  await expect(referrerMeta).toHaveAttribute('content', 'no-referrer');
   await expect(page.getByRole('heading', { name: `Your conversation with ${host.firstName}` })).toBeVisible();
   await expect(page.locator('[data-overview-facts]')).toContainText('A conversation');
   await shot(page, '04-manage');

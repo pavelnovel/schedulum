@@ -16,6 +16,7 @@ const {
   path = '/',
   robots,
 } = Astro.props;
+const referrerPolicy = Astro.response.headers.get('referrer-policy') ?? 'strict-origin-when-cross-origin';
 const canonical = new URL(path, Astro.site ?? 'https://meet.example.com').href;
 ---
 
@@ -26,7 +27,7 @@ const canonical = new URL(path, Astro.site ?? 'https://meet.example.com').href;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="referrer" content={referrerPolicy} />
     <link rel="canonical" href={canonical} />
     <title>{title}</title>
 

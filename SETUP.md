@@ -271,7 +271,7 @@ three days and then stops counting, and each run's log line names it.
    Substitute the tag you selected for the example value.
 
    ```bash
-   release=v0.2.1
+   release=v0.2.2
    git fetch origin
    git worktree add -b "update-schedulum-$release" "../schedulum-$release" origin/main
    cd "../schedulum-$release"
